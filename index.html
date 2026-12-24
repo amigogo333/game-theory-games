@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>期末存活戰</title>
+<meta name="description" content="三個校園情境小遊戲，五分鐘看看誰坑了你。">
+<meta property="og:title" content="期末存活戰">
+<meta property="og:description" content="分組報告、猜數字、倒垃圾。你會怎麼選？">
+<meta name="claude:search" content="給大學生玩的中文賽局理論闖關小遊戲。玩家在分組報告、猜數字、室友倒垃圾三個校園情境裡做選擇，玩完才揭曉囚徒困境、納許均衡與重複賽局，最後得到策略人格與課堂討論題。黃底藍色插畫風格，手機可玩。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#13235c);--ink:light-dark(#14193a,#fff6d8);--card:light-dark(#fffdf4,#1d3179);--blue:light-dark(#2450d8,#ffd02e);--on:light-dark(#fff,#14193a);--red:light-dark(#c9203c,#ff8b8b);--soft:light-dark(#ffe791,#294192)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:16px 16px 48px}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:900;text-wrap:balance}h1{font-size:clamp(40px,11vw,52px);line-height:1.05}h2{font-size:32px}h3{font-size:20px}
+p{margin:10px 0}svg{display:block;width:100%;height:auto}
+button{font:inherit;font-weight:900;min-height:48px;padding:10px 20px;border-radius:12px;border:3px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--blue);color:var(--on)}button:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}[tabindex="-1"]:focus{outline:0}
+nav{display:flex;gap:8px;margin-bottom:18px}nav button{flex:1;padding:6px 4px;font-size:14px;min-height:44px;border-width:2px}nav button[aria-current]{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.two button{min-height:76px;font-size:18px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;background:var(--soft);border-radius:18px;padding:14px 12px 0;overflow:hidden}
+.duo svg{max-width:170px;margin:auto}.duo b{display:block}.act{font-size:20px;font-weight:900;min-height:33px}.act.bad{color:var(--red)}
+.big{font-size:44px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.bar{margin:10px 0}.bar span{display:flex;justify-content:space-between;font-weight:700}.bar i{display:block;height:16px;border-radius:8px;background:var(--ink)}.bar.me i{background:var(--red)}
+table{width:100%;border-collapse:collapse;text-align:center;margin-top:10px}th,td{padding:10px 4px;border:2px solid var(--ink)}td b{font-size:20px}td.hot{background:var(--soft)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.line{position:relative;height:118px;margin:14px 8px 0;border-bottom:3px solid var(--ink)}.line i{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--ink)}.line i.me{background:var(--red);width:20px;height:20px;margin-left:-10px;z-index:1}.line s{position:absolute;bottom:0;height:100%;border-left:3px dashed var(--blue)}
+.ends{display:flex;justify-content:space-between;font-size:14px}
+.log{display:flex;gap:6px;flex-wrap:wrap}.log span{padding:2px 9px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}small{font-size:14px}li{margin:8px 0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<h1>期末存活戰</h1><p>三個選擇題，沒有標準答案。只是有人會坑你。</p>
+</main>
+<script>
+{
+const app=document.getElementById('app');
+// 每個角色共用一張臉，換髮型、衣服和表情
+const face=(shirt,hair,mood,skin='#f6c39b')=>{
+  const eyes={ok:'<circle cx="62" cy="76" r="5"/><circle cx="98" cy="76" r="5"/>',bad:'<path d="M54 74h16M90 74h16" stroke="#14193a" stroke-width="5" stroke-linecap="round"/>',sleep:'<path d="M54 75q8 8 16 0M90 75q8 8 16 0" fill="none" stroke="#14193a" stroke-width="4" stroke-linecap="round"/>',shock:'<circle cx="62" cy="75" r="10" fill="#fff"/><circle cx="98" cy="75" r="10" fill="#fff"/><circle cx="62" cy="75" r="4"/><circle cx="98" cy="75" r="4"/>'}[mood];
+  const mouth={ok:'<path d="M68 96q12 12 24 0" fill="none" stroke="#14193a" stroke-width="4" stroke-linecap="round"/>',bad:'<path d="M70 100q14 2 22-8" fill="none" stroke="#14193a" stroke-width="4" stroke-linecap="round"/>',sleep:'<ellipse cx="80" cy="99" rx="6" ry="4"/>',shock:'<ellipse cx="80" cy="101" rx="7" ry="9"/>'}[mood];
+  const h=[
+   '<path d="M36 74Q30 26 80 24q52 0 45 50-8-20-24-26-26 12-52 6-10 6-13 20z"/>',
+   '<path d="M34 118Q22 22 80 22t46 96H108V66Q80 62 66 46 58 62 50 68v50z"/>',
+   '<path d="M36 70l-6-20 16 2 2-20 16 10 14-18 12 16 18-8 0 20 18 0-6 20Q80 40 36 70z"/>'][hair];
+  return `<path d="M18 180q2-54 62-54t62 54z" fill="${shirt}"/><path d="M80 126q62 0 62 54h-28q2-34-34-54z" opacity=".18"/><path d="M66 108h28v22q-14 14-28 0z" fill="${skin}"/><path d="M66 118q14 10 28 0v6q-14 10-28 0z" opacity=".15"/><ellipse cx="80" cy="78" rx="42" ry="44" fill="${skin}"/><g fill="#2a1d1a">${h}</g>${eyes}${mouth}`};
+const P=(...a)=>`<svg viewBox="0 0 160 180" aria-hidden="true">${face(...a)}</svg>`;
+const hero=`<svg viewBox="0 0 700 400" role="img" aria-label="四人小組深夜做報告：一個睡著、一個滑手機、一個偷笑，只有你在打字" style="border-radius:20px">
+<rect width="700" height="400" fill="#2450d8"/><rect x="400" y="34" width="240" height="150" rx="8" fill="#14193a"/><circle cx="585" cy="82" r="26" fill="#ffd02e"/><path d="M400 184v-34h38v-28h44v40h30v-24h52v32h30v-18h46v32z" fill="#3a62e6"/><path d="M516 34v150M400 108h240" stroke="#fffdf4" stroke-width="7"/><rect x="400" y="34" width="240" height="150" rx="8" fill="none" stroke="#fffdf4" stroke-width="10"/>
+<g transform="rotate(-3 180 100)"><rect x="60" y="44" width="250" height="100" rx="6" fill="#fffdf4"/><text x="185" y="86" text-anchor="middle" font-size="26" font-weight="900" fill="#14193a">報告明早八點交</text><text x="185" y="122" text-anchor="middle" font-size="22" font-weight="700" fill="#c9203c">目前進度 3%</text></g>
+<g transform="translate(8 172) rotate(-8 80 90)">${face('#e8384f',0,'sleep')}</g><g transform="translate(182 156)">${face('#ffd02e',1,'shock')}</g><g transform="translate(352 160)">${face('#13a5a0',2,'bad','#dc9f73')}</g><g transform="translate(524 164)">${face('#fffdf4',0,'ok','#f0b68a')}</g>
+<rect y="318" width="700" height="82" fill="#f08a3c"/><rect y="318" width="700" height="12" fill="#ffb066"/>
+<path d="M206 336l12-72h96l12 72z" fill="#14193a"/><circle cx="266" cy="300" r="8" fill="#ffd02e"/><path d="M196 336h140v9H196z" fill="#4a5180"/>
+<rect x="452" y="262" width="34" height="58" rx="6" fill="#14193a"/><path d="M604 278h40l-6 50h-28z" fill="#fffdf4"/><path d="M600 272h48v10h-48z" fill="#c9203c"/><text x="58" y="190" font-size="30" font-weight="900" fill="#fffdf4">Zzz</text>
+<text x="266" y="376" text-anchor="middle" font-size="24" font-weight="900" fill="#14193a">你</text></svg>`;
+
+const ONE=[{n:'阿哲',m:0,f:['#e8384f',0],s:'「放心，我超會做簡報。」'},{n:'小雨',m:1,f:['#13a5a0',1],s:'「我們分一分應該很快吧？」'},{n:'凱文',m:0,f:['#f08a3c',2],s:'已讀，沒有回。'}];
+const CLASS=[50,33,33,22,67,45,100,22,33,40,15,28,50,36,18,60,25,30,12];
+const MUL=[1.5,1,.67,.67,.45,.8,1,.67,.3,.9,.67,.45,1.2,.67,.5,1,.67,.4,.8];
+const N=8,pay=(m,o)=>m?(o?3:0):(o?5:1),sum=a=>a.reduce((x,y)=>x+y,0);
+const blank=()=>({v:'home',show:0,a:[],b:[],c:[],g:50});
+const KEY='final-survival-1';let S=blank();
+const mate=i=>i?S.c[i-1]:1; // 室友：第一次合作，之後照抄你上一次
+const sA=()=>sum(S.a.map((m,i)=>pay(m,ONE[i].m)));
+const pts=r=>{const d=Math.abs(r.g-r.t);return d<=2?5:d<=5?3:d<=10?1:0};
+const sB=()=>sum(S.b.map(pts)),sC=()=>sum(S.c.map((m,i)=>pay(m,mate(i))));
+const done=[()=>S.a.length==3&&!S.show||S.a.length==3&&S.v!==0,()=>S.b.length==3&&!S.show||S.b.length==3&&S.v!==1,()=>S.c.length==N&&!S.show||S.c.length==N&&S.v!==2];
+const nav=()=>`<nav aria-label="關卡">${['分組報告','猜數字','倒垃圾'].map((t,i)=>`<button data-to="${i}" ${S.v===i?'aria-current="step"':''}>${done[i]()?'✓ ':''}${t}</button>`).join('')}</nav>`;
+const bar=(t,v,max,me)=>`<div class="bar ${me?'me':''}"><span><b>${t}</b><b>${v} 分</b></span><i style="width:${Math.max(2,v/max*100)}%"></i></div>`;
+const duo=(me,you,name,f,show,w)=>`<div class="duo"><div><b>你</b><div class="act ${show&&!me?'bad':''}">${show?w[me]:'？'}</div>${P('#ffd02e',1,!show?'ok':me&&!you?'shock':me?'ok':'bad')}</div><div><b>${name}</b><div class="act ${show&&!you?'bad':''}">${show?w[you]:'？'}</div>${P(...f,!show?'ok':you&&!me?'shock':you?'ok':'bad')}</div></div>`;
+const matrix=(w,hot)=>`<table><tr><th></th><th scope="col">對方${w[1]}</th><th scope="col">對方${w[0]}</th></tr>${[1,0].map(m=>`<tr><th scope="row">你${w[m]}</th>${[1,0].map(o=>`<td class="${hot(m,o)?'hot':''}">你 <b>${pay(m,o)}</b>・他 <b>${pay(o,m)}</b></td>`).join('')}</tr>`).join('')}</table>`;
+const next=(t,to)=>`<div class="row"><button class="go" data-to="${to}">${t}</button><button data-redo="1">這關重玩</button></div>`;
+
+const home=()=>`<h1>期末存活戰</h1><p style="font-size:18px">不用念書，也沒有標準答案。你只要做決定，然後看看誰坑了你。</p>${hero}
+<div class="row"><button class="go" data-to="0" style="flex:1;font-size:20px;min-height:60px">開始，大約 5 分鐘</button></div>
+<div class="card"><h3>你要撐過三件事</h3><ol><li><b>分組報告：</b>跟不認識的人一組，你要認真還是擺爛？</li><li><b>猜數字：</b>猜贏全班，期末報告就免交。</li><li><b>倒垃圾：</b>你跟室友，誰先受不了？</li></ol></div>`;
+
+const W1=['擺爛','認真'],W3=['裝死','倒垃圾'];
+function stage1(){
+  const i=S.show?S.a.length-1:S.a.length;
+  if(i<3){const o=ONE[i],m=S.a[i],x=S.show;
+    return `<h2 tabindex="-1">第 ${i+1} 份報告，隊友是${o.n}</h2><p>你們只合作這一次，之後不會再見。兩人同時決定，事前看不到對方選什麼。</p>${duo(m,o.m,o.n,o.f,x,W1)}
+    ${x?`<div class="card"><div class="big">+${pay(m,o.m)} 分</div><p>${m?(o.m?'難得，兩個人都有做事。':`你熬夜做完，${o.n}靠你拿了 5 分，還跟教授說「我們討論很熱烈」。`):(o.m?`${o.n}一個人做到凌晨四點，你躺著拿 5 分。`:'兩個人都在等對方先動，最後交了一份空白模板。')}</p></div><div class="row"><button class="go" data-next="1">${i<2?'下一份報告':'看看發生了什麼事'}</button></div>`
+    :`<p><b>${o.n}：</b>${o.s}</p><div class="two"><button data-a="1">認真做</button><button data-a="0">擺爛</button></div><div class="card"><b>分數怎麼算</b><p>都認真，各 3 分。都擺爛，各 1 分。一人認真、一人擺爛，擺爛的拿 5 分，認真的拿 0 分。</p></div>`}`}
+  return `<h2 tabindex="-1">隊友早就決定好了</h2><p>他們的選擇在你按下去之前就固定了：阿哲擺爛、小雨認真、凱文擺爛。所以可以直接比較：</p>
+  <div class="card">${bar('你',sA(),7,1)}${bar('三次都認真',3,7)}${bar('三次都擺爛',7,7)}</div>
+  <div class="card"><h3>不管對方選什麼，擺爛都比較高分</h3>${matrix(W1,(m,o)=>!m&&!o)}<p>對方認真，你擺爛拿 5 分，比 3 分好。對方擺爛，你擺爛拿 1 分，也比 0 分好。這叫<b>優勢策略</b>。</p><p>問題是對方也這樣想，於是兩個人一起掉進 1 分的格子，明明一起認真可以各拿 3 分。這就是<b>囚徒困境</b>。</p><p>所以雷隊友不一定是人品差，也可能是規則在獎勵他擺爛。</p></div>${next('下一關：猜數字',1)}`}
+
+function plot(r){const seen={},dot=(g,me)=>{const k=Math.round(g/3);seen[k]=(seen[k]||0)+1;return `<i class="${me?'me':''}" style="left:${g}%;bottom:${(seen[k]-1)*14+4}px"></i>`};
+  return `<div class="line" role="img" aria-label="全班數字分布，目標是 ${r.t}"><s style="left:${r.t}%"></s>${r.o.map(g=>dot(g)).join('')}${dot(r.g,1)}</div><div class="ends"><span>0</span><span>100</span></div><small>紅點是你，藍點或白點是同學，虛線是目標。</small>`.replace('藍點或白點','小點')}
+function stage2(){
+  const i=S.show?S.b.length-1:S.b.length;
+  if(i<3){const r=S.b[i],l=S.b[i-1];
+    return `<h2 tabindex="-1">${S.show?`目標是 ${r.t}`:`猜數字，第 ${i+1} 次`}</h2>${S.show?`<div class="card">${plot(r)}<p>全班平均 ${r.avg}，乘以 2/3 是 <b>${r.t}</b>。你猜 <b>${r.g}</b>，${r.r?`有 ${r.r} 個同學比你更近。`:'沒有人比你更近，報告免交！'}</p><div class="big">+${pts(r)} 分</div></div><div class="row"><button class="go" data-next="1">${i<2?'全班看到結果了，再猜一次':'看看發生了什麼事'}</button></div>`
+    :`<p>教授說：「每個人寫一個 0 到 100 的數字。最接近<b>全班平均的 2/3</b> 的人，期末報告免交。」</p>${l?`<p>上一次的目標是 <b>${l.t}</b>，大家都看到了，也都會調整。</p>`:'<p>班上連你共 20 人，另外 19 位是虛擬同學。</p>'}
+    <div class="card" style="text-align:center"><label for="guess">你的數字</label><div class="big" id="gv">${S.g}</div><input type="range" id="guess" min="0" max="100" value="${S.g}"><div class="ends"><span>0</span><span>100</span></div></div><div class="row"><button class="go" data-b="1">交出去</button></div><p><small>差 2 以內得 5 分，5 以內 3 分，10 以內 1 分。</small></p>`}`}
+  return `<h2 tabindex="-1">數字為什麼一直往下掉？</h2><div class="card">${S.b.map((r,j)=>`<div class="bar"><span><b>第 ${j+1} 次目標</b><b>${r.t}</b></span><i style="width:${Math.max(1,r.t)}%"></i></div>`).join('')}</div>
+  <div class="card"><h3>你在猜別人怎麼猜你</h3><p>隨便猜，平均大概 50，所以該猜 33。但如果大家都想到 33，就該猜 22。大家又都想到 22，就該猜 15……這叫<b>層級思考</b>。</p><p>一路想到底，只剩下 <b>0</b>。全班都猜 0 時，沒有人單獨換答案會更好，這就是<b>納許均衡</b>。</p><p>但第一次就猜 0 會輸。均衡是大家都想通之後的終點，而你面對的是還沒想通的人。厲害的玩家只比別人多想一步。</p></div>${next('最後一關：倒垃圾',2)}`}
+
+function stage3(){
+  const i=S.show?S.c.length-1:S.c.length;
+  if(i<N){const o=mate(i),m=S.c[i],k=S.show?i+1:i;
+    return `<h2 tabindex="-1">垃圾又滿了，第 ${i+1} 週</h2><p>${i?'同一個室友，同一包垃圾。你不知道還要一起住多久。':'分數算法跟分組報告一樣。不同的是，這次你們住在一起，下週還會再遇到。'}</p>${duo(m,o,'室友大維',['#13a5a0',2],S.show,W3)}
+    ${S.show?`<div class="card"><div class="big">+${pay(m,o)} 分</div><p>${m?(o?'房間很香，相安無事。':'你默默拿去倒，大維戴著耳機假裝沒看到。'):(o?'大維拿去倒了，關門有點大聲。':'兩個人都裝死，垃圾開始有自己的生態系。')}</p></div><div class="row"><button class="go" data-next="1">${i<N-1?'下一週':'搬家日到了'}</button></div>`
+    :`<div class="two"><button data-c="1">拿去倒</button><button data-c="0">裝死</button></div>`}
+    ${k?`<div class="card"><b>目前紀錄，累計 ${sC()} 分</b><div class="log" style="margin-top:8px">${S.c.map((x,j)=>`<span>第 ${j+1} 週：你${W3[x]}，他${W3[mate(j)]}</span>`).join('')}</div></div>`:''}`}
+  return `<h2 tabindex="-1">大維只是在模仿你</h2><p>他第一週先倒，之後每一週都照抄你上一週的動作。就這麼簡單。</p>
+  <div class="card">${bar('你',sC(),26,1)}${bar('每週都倒',24,26)}${bar('每週都裝死',12,26)}</div>
+  <div class="card"><h3>同樣的規則，為什麼這次合作划算？</h3><p>大維用的策略叫<b>以牙還牙</b>：先釋出善意，被坑就還手，對方回頭就原諒。</p><p>分組報告只遇到一次，坑人沒有代價。跟室友會一再見面，今天裝死，下週就換你倒楣。未來夠重要時，合作就算不靠人品也撐得住，這是<b>重複賽局</b>。</p><p>想一下：如果你早就知道第 ${N} 週是最後一週，那一週你會倒嗎？大維如果也知道，第 ${N-1} 週呢？</p></div>${next('看我的策略人格','end')}`}
+
+function type(){const a=sum(S.a),c=sum(S.c);
+  if(c>=7&&a>=2)return['暖心工具人','你對陌生人和室友都願意先付出。跟會回報的人相處，你會過得很好。遇到只來一次的人，記得先看規則再熬夜。',1,'ok'];
+  if(c>=6)return['冷靜精算師','對只見一次的人，你會防。對要長期相處的人，你願意合作。你看的是還會不會再見面。',0,'ok'];
+  if(c<=2)return['資深老油條','你很少讓自己吃虧，但也很少有人願意繼續幫你。短期看起來很賺，長期其實是 12 分對 24 分。',2,'bad'];
+  return['人性測試員','你有時合作，有時偷一下，看看對方會怎樣。好奇心很強，只是每次試探都要付一點代價。',2,'shock']}
+function end(){
+  if(!(S.a.length==3&&S.b.length==3&&S.c.length==N))return `<h2 tabindex="-1">還差一點</h2><p>三關都玩完，才看得出你是哪一種人。</p><div class="row"><button class="go" data-to="${S.a.length<3?0:S.b.length<3?1:2}">回去玩完</button></div>`;
+  const t=type();return `<div class="duo" style="grid-template-columns:2fr 3fr;align-items:end;text-align:start"><div>${P('#ffd02e',t[2],t[3])}</div><div style="align-self:center;padding-bottom:14px"><b>你是</b><h2 tabindex="-1">${t[0]}</h2></div></div><p style="font-size:18px">${t[1]}</p>
+  <div class="card">${bar('分組報告',sA(),7,1)}${bar('猜數字',sB(),15,1)}${bar('倒垃圾',sC(),26,1)}</div>
+  <div class="card"><h3>你剛剛玩的，叫賽局理論</h3><p>它研究的是：當你的結果也取決於別人怎麼選，該怎麼做決定。這個結果只是依你這次的選擇做的趣味分類，不是心理測驗。</p></div>
+  <div class="card"><h3>跟旁邊的人吵一下</h3><ol><li>如果你是教授，要改哪條評分規則，才能讓擺爛不再划算？</li><li>如果真的全班一起猜數字，你會猜多少？你覺得旁邊的人會猜多少？</li><li>大維如果有一次看錯，以為你裝死，接下來會發生什麼事？</li><li>你生活裡還有哪件事，大家都知道一起做會更好，卻沒有人先動？</li></ol></div>
+  <div class="row"><button class="go" id="copy">複製我的結果</button><button data-reset="1">全部重玩</button></div><p id="msg" role="status"></p>`}
+
+function draw(focus){
+  app.innerHTML=S.v==='home'?home():nav()+(S.v==='end'?end():[stage1,stage2,stage3][S.v]());
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(focus){scrollTo(0,0);app.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})}}
+app.addEventListener('input',e=>{if(e.target.id==='guess'){S.g=+e.target.value;document.getElementById('gv').textContent=S.g}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='copy'){const m=document.getElementById('msg'),t=`我在「期末存活戰」是「${type()[0]}」。分組報告 ${sA()} 分、猜數字 ${sB()} 分、倒垃圾 ${sC()} 分。你呢？`;
+    Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>m.textContent='複製好了，可以貼到群組。',()=>m.textContent=t);return}
+  if(d.to){S.v=/\d/.test(d.to)?+d.to:d.to;S.show=0}
+  else if(d.next)S.show=0;
+  else if(d.a){S.a.push(+d.a);S.show=1}
+  else if(d.c){S.c.push(+d.c);S.show=1}
+  else if(d.b){const l=S.b.at(-1),o=l?MUL.map(m=>Math.min(100,Math.round(l.t*m))):CLASS,avg=(sum(o)+S.g)/20,t=Math.round(avg*20/3)/10;
+    S.b.push({g:S.g,o,avg:Math.round(avg*10)/10,t,r:o.filter(x=>Math.abs(x-t)<Math.abs(S.g-t)).length});S.show=1}
+  else if(d.redo){S['abc'[S.v]]=[];S.show=0;if(S.v===1)S.g=50}
+  else if(d.reset)S=blank();
+  draw(1)});
+const start=d=>{if(d&&d.a)S=d;else try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.a&&x.b&&x.c)S=x}catch(e){}draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
