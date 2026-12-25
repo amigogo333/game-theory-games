@@ -19,4 +19,4 @@
 
 ## 資料與隱私
 
-隊友、同學與室友皆為虛擬角色。進度只存在玩家自己的瀏覽器，不會上傳。字型由 Google Fonts 載入。
+隊友、同學與室友皆為虛擬角色。進度只存在玩家自己的瀏覽器。玩家破關後自願留名時，名字和分數會送到排行榜（設定見 [thinking-games/leaderboard](https://github.com/amigogo333/thinking-games/tree/main/leaderboard)）。排行榜分數是三關總分除以滿分 48，再乘以 1000。字型由 Google Fonts 載入。

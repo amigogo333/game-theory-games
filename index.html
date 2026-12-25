@@ -40,6 +40,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
 <main id="app">
 <h1>期末存活戰</h1><p>三個選擇題，沒有標準答案。只是有人會坑你。</p>
 </main>
+<script src="https://amigogo333.github.io/thinking-games/arcade.js"></script>
 <script>
 {
 const app=document.getElementById('app');
@@ -134,14 +135,16 @@ function end(){
   <div class="card">${bar('分組報告',sA(),7,1)}${bar('猜數字',sB(),15,1)}${bar('倒垃圾',sC(),26,1)}</div>
   <div class="card"><h3>你剛剛玩的，叫賽局理論</h3><p>它研究的是：當你的結果也取決於別人怎麼選，該怎麼做決定。這個結果只是依你這次的選擇做的趣味分類，不是心理測驗。</p></div>
   <div class="card"><h3>跟旁邊的人吵一下</h3><ol><li>如果你是教授，要改哪條評分規則，才能讓擺爛不再划算？</li><li>如果真的全班一起猜數字，你會猜多少？你覺得旁邊的人會猜多少？</li><li>大維如果有一次看錯，以為你裝死，接下來會發生什麼事？</li><li>你生活裡還有哪件事，大家都知道一起做會更好，卻沒有人先動？</li></ol></div>
+  <div id="arcade"></div>
   <div class="row"><button class="go" id="copy">複製我的結果</button><button data-reset="1">全部重玩</button></div><p id="msg" role="status"></p>`}
 
 function draw(focus){
   app.innerHTML=S.v==='home'?home():nav()+(S.v==='end'?end():[stage1,stage2,stage3][S.v]());
+  const m=document.getElementById('arcade');if(m)window.Arcade?.mount(m,{game:'theory',title:'期末存活戰 前十名',score:Math.round((sA()+sB()+sC())/48*1000)});
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(focus){scrollTo(0,0);app.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})}}
 app.addEventListener('input',e=>{if(e.target.id==='guess'){S.g=+e.target.value;document.getElementById('gv').textContent=S.g}});
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('.arcade'))return;const d=b.dataset;
   if(b.id==='copy'){const m=document.getElementById('msg'),t=`我在「期末存活戰」是「${type()[0]}」。分組報告 ${sA()} 分、猜數字 ${sB()} 分、倒垃圾 ${sC()} 分。你呢？`;
     Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>m.textContent='複製好了，可以貼到群組。',()=>m.textContent=t);return}
   if(d.to){S.v=/\d/.test(d.to)?+d.to:d.to;S.show=0}
