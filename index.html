@@ -140,7 +140,7 @@ function end(){
 
 function draw(focus){
   app.innerHTML=S.v==='home'?home():nav()+(S.v==='end'?end():[stage1,stage2,stage3][S.v]());
-  const m=document.getElementById('arcade');if(m)window.Arcade?.mount(m,{game:'theory',title:'期末存活戰 前十名',score:Math.round((sA()+sB()+sC())/48*1000)});
+  const m=document.getElementById('arcade');if(m)window.Arcade?.mount(m,{game:'theory',title:'期末存活戰 前五名',score:Math.round((sA()+sB()+sC())/48*1000)});
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(focus){scrollTo(0,0);app.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})}}
 app.addEventListener('input',e=>{if(e.target.id==='guess'){S.g=+e.target.value;document.getElementById('gv').textContent=S.g}});
